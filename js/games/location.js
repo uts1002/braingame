@@ -1,11 +1,11 @@
 // 물건 어디 뒀더라 — 방 그림 속 물건-장소 연합 기억 (장소법·심상 연결 전략)
-// 70대 기준: 물건 2개부터, 두 번 연속 다 맞혀야 하나 늘고, 절반 넘게 틀리면 하나 준다.
+// 물건 3개부터, 다 맞히면 하나 늘고, 절반 넘게 틀리면 하나 준다.
 import * as store from '../store.js';
 import { BELONGINGS, ROOMS, imgSrc } from '../items.js';
 import { esc, sample, shuffle, soundOk, soundBad, praise, josa } from '../ui.js';
 
 const MIN_K = 2;
-const MAX_K = 6;
+const MAX_K = 8;
 
 function sceneHtml(room, { placed = new Map(), picking = false, extraCls = '' } = {}) {
   let order = 0;
@@ -49,7 +49,7 @@ export default {
     objs.forEach((o, i) => { placed.set(spots[i].id, o); answer.set(o.id, spots[i]); });
 
     // 외우기 — 기본 5초 + 물건당 5초, 다 외웠으면 먼저 넘어가기
-    const studyMs = 5000 + k * 5000;
+    const studyMs = 4000 + k * 3500;
     stage.render(`
       <p class="prompt" style="margin-bottom:6px">어디에 무엇이 있나요?</p>
       <div class="progress"><i id="bar" style="width:100%;transition:width ${studyMs}ms linear"></i></div>
@@ -93,7 +93,7 @@ export default {
     const perfect = correct === k;
     let streak = perfect ? (lv.streak || 0) + 1 : 0;
     let nextK = k;
-    if (streak >= 2) { nextK = k + 1; streak = 0; }
+    if (streak >= 1) { nextK = k + 1; streak = 0; }
     else if (correct / k < 0.5) nextK = k - 1;
     st.levels.location = { k: Math.min(MAX_K, Math.max(MIN_K, nextK)), streak, lastRoom: room.id };
     store.addHistory('location', correct, { k, room: room.id });

@@ -1,13 +1,13 @@
 // 순서 따라하기 — 공간 작업기억 폭 과제(코르시 블록 과제 형식)
-// 70대 기준: 2칸부터, 두 번 연속 맞혀야 한 칸 늘고, 한 번 틀리면 한 칸 준다 (2-up/1-down → 정답률 약 71%).
+// 3칸부터, 두 번 연속 맞히면 한 칸 늘고, 한 번 틀리면 한 칸 준다 (2-up/1-down → 정답률 약 71%). 다음 판은 최고 기록-1(최소 3)에서 시작.
 import * as store from '../store.js';
 import { randInt, tone, soundOk, soundBad, praise } from '../ui.js';
 
-const TRIALS = 6;
+const TRIALS = 8;
 const MIN_SPAN = 2;
-const MAX_SPAN = 7;
-const ON_MS = 1000;
-const GAP_MS = 450;
+const MAX_SPAN = 8;
+const ON_MS = 800;
+const GAP_MS = 350;
 const NOTES = [262, 294, 330, 349, 392, 440, 494, 523, 587];
 
 function makeSeq(len) {
@@ -97,7 +97,7 @@ export default {
 
     const prevBest = Math.max(0, ...store.historyOf('sequence', 100).map(h => h.metric));
     // 다음 판은 오늘 맞힌 최고 길이보다 한 칸 짧게 시작 (첫 문제는 거의 맞히도록)
-    st.levels.sequence.span = Math.min(MAX_SPAN, Math.max(MIN_SPAN, best ? best - 1 : span));
+    st.levels.sequence.span = Math.min(MAX_SPAN, Math.max(3, best ? best - 1 : span));
     store.addHistory('sequence', best, { correct: correctCount, trials: TRIALS });
 
     await stage.result({

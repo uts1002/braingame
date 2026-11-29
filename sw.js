@@ -1,6 +1,6 @@
 // 오프라인에서도 열리도록 앱 파일을 저장해 둔다.
 // 파일을 고치면 VERSION을 올려야 휴대폰에 새 버전이 퍼진다.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `braingame-${VERSION}`;
 const ASSETS = [
   './',

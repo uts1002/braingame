@@ -4,9 +4,9 @@ import * as store from '../store.js';
 import { GROCERY, imgSrc } from '../items.js';
 import { esc, sample, shuffle, soundOk, praise } from '../ui.js';
 
-const SHOW_MS = 4000;
-const MIN_N = 3;
-const MAX_N = 8;
+const SHOW_MS = 3000;
+const MIN_N = 4;
+const MAX_N = 10;
 
 // 고르기 판 — 정답 ids + 섞을 오답 수
 async function pickRound(stage, { title, targetIds, avoidIds = [] }) {
@@ -95,11 +95,11 @@ export default {
     const r = await pickRound(stage, { title: '어떤 물건이 있었나요?', targetIds: ids });
 
     // 난이도 조절
-    // 두 번 연속 완벽하면 하나 늘리고, 절반 넘게 놓치면 하나 줄인다
+    // 다 맞히면 하나 늘리고, 절반 넘게 놓치면 하나 줄인다
     let nextN = n;
     const perfect = r.hits === n && r.fa === 0;
     let streak = perfect ? (st.levels.words.streak || 0) + 1 : 0;
-    if (streak >= 2) { nextN = n + 1; streak = 0; }
+    if (streak >= 1) { nextN = n + 1; streak = 0; }
     else if (r.hits / n < 0.5) nextN = n - 1;
     st.levels.words = { n: Math.min(MAX_N, Math.max(MIN_N, nextN)), streak };
     st.pending = { ids, ts: Date.now(), date: store.todayKey() };

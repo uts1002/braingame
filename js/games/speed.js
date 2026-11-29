@@ -174,7 +174,7 @@ export default {
     const prev = store.historyOf('speed', 1)[0];
     let nextStage = lv.stage;
     let nextMs = Math.round(threshold * 1.15);
-    if (lv.stage === 0 && threshold <= 200) { nextStage = 1; nextMs = 600; }
+    if (lv.stage === 0 && threshold <= 300) { nextStage = 1; nextMs = 500; }
     else if (lv.stage === 1 && threshold <= 120) { nextStage = 2; nextMs = Math.min(MAX_MS, Math.round(threshold * 2.5)); }
     else if (lv.stage === 1 && threshold >= 1200) { nextStage = 0; nextMs = 600; }
     else if (lv.stage === 2 && threshold >= 700) { nextStage = 1; nextMs = 400; }

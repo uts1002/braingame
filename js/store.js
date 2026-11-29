@@ -6,14 +6,14 @@ export const MEMORY_ROTATION = ['words', 'location', 'sequence'];
 
 function defaults() {
   return {
-    v: 1,
+    v: 2,
     settings: { name: '', scale: 1, sound: true },
     levels: {
-      // 70대 기준 시작값 — 쉽게 시작해서 천천히 오른다
-      speed: { ms: 700, stage: 0 },
-      words: { n: 4, streak: 0 },
-      location: { k: 2, streak: 0 },
-      sequence: { span: 2 },
+      // 시작값 — 2차 조정(너무 쉽다는 피드백): 조금 높게 시작해서 성공하면 바로 오른다
+      speed: { ms: 500, stage: 0 },
+      words: { n: 5, streak: 0 },
+      location: { k: 3, streak: 0 },
+      sequence: { span: 3 },
     },
     history: [], // {date, ts, game, metric, detail}
     days: {},    // 'YYYY-MM-DD' -> {plan:[], done:[], recallDone, complete}
@@ -28,6 +28,15 @@ function merge(base, saved) {
   out.settings = { ...base.settings, ...(saved.settings || {}) };
   if (saved.settings?.big && !saved.settings?.scale) out.settings.scale = 1.15; // 옛 '글씨 크게' 설정
   delete out.settings.big;
+  // v1 → v2: 난이도를 올리면서, 이미 저장된 낮은 단계도 새 시작값까지 끌어올린다
+  if ((saved.v || 1) < 2) {
+    const L = out.levels;
+    L.sequence.span = Math.max(L.sequence.span, 3);
+    L.words.n = Math.max(L.words.n, 5);
+    L.location.k = Math.max(L.location.k, 3);
+    if (L.speed.stage === 0) L.speed.ms = Math.min(L.speed.ms, 500);
+    out.v = 2;
+  }
   out.levels = { ...base.levels };
   for (const k of Object.keys(base.levels)) {
     out.levels[k] = { ...base.levels[k], ...((saved.levels || {})[k] || {}) };

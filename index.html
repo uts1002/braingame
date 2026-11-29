@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>매일 기억 훈련</title>
+  <meta name="description" content="하루 10분, 근거 있는 기억력 훈련">
+  <meta name="theme-color" content="#2f5d46">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="기억 훈련">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <nav class="tabbar" id="tabbar" aria-label="메뉴">
+    <a href="#home" data-tab="home"><span class="ti" aria-hidden="true">⌂</span>오늘</a>
+    <a href="#games" data-tab="games"><span class="ti" aria-hidden="true">▦</span>게임</a>
+    <a href="#records" data-tab="records"><span class="ti" aria-hidden="true">↗</span>기록</a>
+    <a href="#help" data-tab="help"><span class="ti" aria-hidden="true">?</span>도움말</a>
+  </nav>
+
+  <!-- 게임 진행 화면 (탭바 위를 덮는 전체 화면) -->
+  <section id="stage" class="stage" hidden aria-live="polite">
+    <header class="stage-head">
+      <span id="stage-title" class="stage-title"></span>
+      <button id="stage-quit" class="btn-quit" type="button">그만하기</button>
+    </header>
+    <div id="stage-body" class="stage-body"></div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

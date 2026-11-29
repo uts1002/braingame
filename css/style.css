@@ -15,15 +15,15 @@
   --tile: #e9e2d3;
   --tile-lit: #e0a33a;
   --radius: 16px;
-  --fs: 21px;
-  --tabbar-h: 76px;
+  /* 글자 크기: 브라우저 기본(16px)의 131% ≈ 21px × 시스템 배율(--sys) × 앱 설정(--user) */
+  --sys: 1;
+  --user: 1;
+  --tabbar-h: 3.7rem;
   --safe-b: env(safe-area-inset-bottom, 0px);
   font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
 }
-:root[data-big="1"] { --fs: 24px; }
-
 * { box-sizing: border-box; }
-html { font-size: var(--fs); -webkit-text-size-adjust: 100%; }
+html { font-size: calc(131.25% * var(--sys) * var(--user)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg);
@@ -316,6 +316,29 @@ a { color: var(--accent); }
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
 .switch:last-child { border-bottom: 0; }
 .switch input[type=checkbox] { width: 30px; height: 30px; accent-color: var(--accent); }
+
+/* ---- 생활 습관 ---- */
+.habit {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px;
+  padding: 10px 12px; margin-bottom: 8px; border: 2px solid var(--line); border-radius: 14px;
+  background: var(--surface); text-align: left; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+.habit .hi { font-size: 1.4rem; flex: none; }
+.habit .ck {
+  margin-left: auto; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  border: 3px solid var(--line); display: grid; place-items: center; color: #fff; font-size: 1rem;
+}
+.habit[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.habit[aria-pressed="true"] .ck { background: var(--accent); border-color: var(--accent); }
+
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg button {
+  min-height: 56px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface);
+  font-weight: 700; cursor: pointer; padding: 6px 4px;
+}
+.seg button:nth-child(2) { font-size: 1.1em; }
+.seg button:nth-child(3) { font-size: 1.2em; }
+.seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
 /* ---- 피드백 ---- */
 .flash-feedback { text-align: center; font-size: 1.4rem; font-weight: 800; min-height: 1.8em; }

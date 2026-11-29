@@ -56,3 +56,10 @@ sw.js                   오프라인 캐시
 manifest.webmanifest    PWA 설치 정보
 tools/                  아이콘 생성기, 개발 서버
 ```
+
+## 배포
+
+GitHub Pages(`main` 브랜치 루트) + 사용자 도메인 **https://brain.eompany.com**
+- `CNAME` 파일이 도메인을 지정한다.
+- DNS(Cloudflare): `brain` CNAME → `uts1002.github.io`, **프록시 끔(DNS only)** — 켜면 GitHub 인증서 발급이 막힌다.
+- `main`에 푸시하면 1~2분 뒤 자동 반영. 반영 확인 후 휴대폰 앱은 다음 실행 때 새 버전으로 바뀐다(`sw.js` VERSION 올리기 필수).

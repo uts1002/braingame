@@ -13,8 +13,63 @@ const view = $('#view');
 let deferredInstall = null;
 
 // ---------- 공통 ----------
+// 글자 크기 = 기본(131%) × 휴대폰 시스템 글자 크기 × 앱 안 설정(보통/크게/아주 크게)
+// 안드로이드 크롬·삼성 인터넷은 시스템 글꼴 크기를 브라우저가 알아서 곱해 준다.
+// 아이폰은 웹에 자동 적용이 안 되므로 -apple-system-body(다이내믹 타입) 크기를 재서 비율을 구한다.
+function systemScale() {
+  try {
+    if (!CSS.supports('font', '-apple-system-body')) return 1;
+    const probe = document.createElement('span');
+    probe.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden';
+    probe.textContent = '가';
+    document.body.appendChild(probe);
+    const px = parseFloat(getComputedStyle(probe).fontSize) || 17;
+    probe.remove();
+    return Math.min(1.6, Math.max(0.9, px / 17));
+  } catch { return 1; }
+}
+const SYS_SCALE = systemScale();
+export const TEXT_SCALES = [[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']];
+
 function applySettings() {
-  document.documentElement.dataset.big = store.get().settings.big ? '1' : '0';
+  const root = document.documentElement.style;
+  root.setProperty('--sys', String(SYS_SCALE));
+  root.setProperty('--user', String(store.get().settings.scale || 1));
+}
+
+// 매일 바뀌는 뇌 건강 한마디
+const TIPS = [
+  ['🚶', '빠르게 걷기를 1년 꾸준히 한 노인들은 기억을 맡는 뇌 부위(해마)가 오히려 커졌다는 연구가 있어요.'],
+  ['😴', '자는 동안 뇌는 낮에 익힌 것을 정리해 저장합니다. 낮잠은 30분 이내가 좋아요.'],
+  ['💬', '사람들과 자주 어울리는 것은 치매 위험을 낮추는 생활 습관으로 꼽힙니다. 오늘 반가운 사람에게 전화 한 통 어떠세요?'],
+  ['👂', 'TV 소리를 키운다는 말을 듣거나 말을 자주 되물으신다면 청력 검사를 받아 보세요. 난청을 방치하면 뇌가 쓰는 자극이 줄어듭니다.'],
+  ['👓', '눈이 침침하면 안과 검진을 받으세요. 잘 보이는 것도 뇌 건강에 중요합니다.'],
+  ['🩺', '혈압·혈당·콜레스테롤 관리는 뇌혈관을 지키는 일입니다. 약은 꾸준히 드세요.'],
+  ['🥗', '채소·생선·콩·견과류를 자주, 짜고 단 음식은 줄이는 식사가 뇌에도 좋습니다.'],
+  ['🌱', '새로운 것을 배우는 것(악기, 외국어, 새 길로 산책하기)도 뇌에 좋은 자극이 됩니다.'],
+  ['🚭', '담배는 끊고, 술은 줄이는 것이 뇌를 지키는 방법입니다.'],
+];
+function tipOfDay() {
+  const i = ((store.dayIndex(store.todayKey()) % TIPS.length) + TIPS.length) % TIPS.length;
+  return TIPS[i];
+}
+
+function habitsHtml(day) {
+  return store.HABITS.map(h => {
+    const on = !!day.habits?.[h.id];
+    return `<button class="habit" type="button" data-habit="${h.id}" aria-pressed="${on}">
+      <span class="hi" aria-hidden="true">${h.icon}</span><span>${h.name}</span><span class="ck" aria-hidden="true">${on ? '✓' : ''}</span>
+    </button>`;
+  }).join('');
+}
+function bindHabits(root) {
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-habit]');
+    if (!b) return;
+    const on = store.toggleHabit(b.dataset.habit);
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('.ck').textContent = on ? '✓' : '';
+  });
 }
 function niceDate(d = new Date()) {
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`;
@@ -91,14 +146,21 @@ function runDaily() {
     stage.setTitle('오늘의 훈련');
     const s = store.streak();
     stage.render(`
-      <div class="grow done-banner" style="display:flex;flex-direction:column;justify-content:center">
-        <div class="big">🌿</div>
-        <h1>오늘 훈련 끝!</h1>
-        <p class="muted">${s >= 2 ? `<b>${s}일 연속</b>으로 하셨어요. ` : ''}내일 또 만나요.</p>
-        <p class="muted small">산책 30분, 충분한 잠, 사람들과의 대화도 뇌에 좋은 훈련입니다.</p>
+      <div class="grow">
+        <div class="done-banner">
+          <div class="big">🌿</div>
+          <h1>오늘 게임 끝!</h1>
+          <p class="muted">${s >= 2 ? `<b>${s}일 연속</b>으로 하셨어요. ` : ''}</p>
+        </div>
+        <div class="card">
+          <h3>게임만큼 중요한 생활 습관</h3>
+          <p class="muted small">기억력 연구에서 효과가 가장 컸던 건 게임과 생활 습관을 <b>함께</b> 한 경우였어요. 오늘 하신 것을 눌러 주세요. 저녁에 다시 체크하셔도 돼요.</p>
+          <div id="habits">${habitsHtml(day)}</div>
+        </div>
       </div>
       <button class="btn" type="button" data-go>처음 화면으로</button>
     `);
+    bindHabits(stage.body.querySelector('#habits'));
     await stage.click('[data-go]');
   });
 }
@@ -190,6 +252,12 @@ function homeView() {
       ${mainBtn}
     </section>
     ${recallCard}
+    <section class="card">
+      <h2>오늘의 뇌 건강 습관</h2>
+      <p class="muted small">게임과 함께 하면 효과가 가장 커요. 하신 것을 눌러 주세요.</p>
+      <div id="habits">${habitsHtml(day)}</div>
+      <div class="tip"><span aria-hidden="true">${tipOfDay()[0]}</span> ${tipOfDay()[1]}</div>
+    </section>
     ${cardsCard}
     <section class="card">
       <div class="row"><h3 style="margin:0">최근 2주</h3><span class="spacer"></span>
@@ -197,6 +265,7 @@ function homeView() {
       ${streakHtml()}
     </section>
   `;
+  bindHabits($('#habits'));
   $('#go-daily')?.addEventListener('click', runDaily);
   $('#go-recall')?.addEventListener('click', runRecallOnly);
   $('#go-cards')?.addEventListener('click', runCardsOnly);
@@ -279,6 +348,13 @@ function recordsView() {
     <h1>기록</h1>
     <div class="card"><div class="result-row"><span>훈련을 마친 날</span><b>${days}일</b></div>
       <div class="result-row"><span>연속 기록</span><b>${store.streak()}일</b></div></div>
+    <div class="card"><h3>생활 습관 · 최근 7일</h3>
+      ${store.HABITS.map(h => {
+        const n = store.habitCount(h.id, 7);
+        return `<div class="result-row"><span>${h.icon} ${h.name}</span><b>${n}일</b></div>`;
+      }).join('')}
+      <p class="muted small" style="margin:8px 0 0">걷기는 주 5일 이상을 목표로 해 보세요.</p>
+    </div>
     ${sections.map(s => {
       const h = store.historyOf(s.id, 20);
       const vals = h.map(x => x.metric);
@@ -350,7 +426,8 @@ function helpView() {
     <section class="card evidence">
       <h2>어떤 근거로 만들었나요?</h2>
       <h3>⚡ 순간 포착 — 처리속도 훈련</h3>
-      <p class="small">미국 ACTIVE 연구(65세 이상 2,800여 명)에서 이런 '짧게 보고 알아맞히기' 속도 훈련을 받은 그룹은 10년 뒤까지 일상 기능이 더 잘 유지되었고, 후속 분석에서는 치매 진단 위험이 더 낮게 나타났습니다. 연구에서 효과가 확인된 훈련 중 근거가 가장 강한 편이라 매일 넣었습니다.</p>
+      <p class="small">미국 ACTIVE 연구(65~94세 2,800여 명, 평균 70대 중반)에서 이런 '짧게 보고 알아맞히기' 속도 훈련을 받은 그룹은 10년 뒤까지 일상 기능이 더 잘 유지되었고, 후속 분석에서는 치매 진단 위험이 더 낮게 나타났습니다. 연구에서 효과가 확인된 훈련 중 근거가 가장 강한 편이라 매일 넣었습니다.</p>
+      <p class="small"><b>빨리 누르는 순발력 게임이 아닙니다.</b> 답은 천천히 골라도 되고, '얼마나 짧게 보고도 알아보는가'만 잽니다. 가운데 그림만 맞히는 1단계부터 시작해, 잘하게 되면 바깥 별 찾기가 더해집니다.</p>
       <p class="ref">Ball et al., JAMA 2002 · Rebok et al., J Am Geriatr Soc 2014 · Edwards et al., Alzheimer's & Dementia: TRCI 2017</p>
       <h3>🛒 장보기 기억 — 기억 전략 + 떠올리기 연습</h3>
       <p class="small">이야기·장면으로 엮는 기억술(정교화)은 노인 대상 메타분석에서 기억 성적을 꾸준히 높였습니다. 또 보기 없이 <b>스스로 떠올려 보는 것</b>(인출 연습)은 다시 읽는 것보다 훨씬 오래 남고, 시간을 두고 다시 떠올리면 효과가 더 커집니다.</p>
@@ -367,22 +444,40 @@ function helpView() {
     </section>
 
     <section class="card">
-      <h2>솔직하게 알려드릴 것</h2>
-      <p class="small">게임은 '훈련한 능력'을 확실히 높여 주지만, 게임만으로 기억력 전체가 좋아진다고 장담할 수는 없습니다. 연구에서 가장 효과가 컸던 것은 <b>여러 가지를 함께</b> 한 경우입니다(핀란드 FINGER 연구).</p>
+      <h2>게임 + 생활 습관을 함께</h2>
+      <p class="small">게임은 '훈련한 능력'을 확실히 높여 주지만, 게임만으로 기억력 전체가 좋아진다고 장담할 수는 없습니다. 연구에서 가장 효과가 컸던 것은 <b>여러 가지를 함께</b> 한 경우입니다(핀란드 FINGER 연구: 운동·식사·두뇌 훈련·혈관 위험 관리를 2년간 함께 → 인지 기능 유지). 그래서 '오늘' 화면에서 매일 생활 습관도 함께 체크합니다.</p>
       <ul class="small">
         <li><b>몸 움직이기</b> — 빠르게 걷기 하루 30분, 주 5일</li>
         <li><b>잠</b> — 하루 7시간 안팎, 코골이가 심하면 수면무호흡 검사</li>
         <li><b>사람 만나기</b> — 대화·모임·전화가 뇌를 많이 씁니다</li>
-        <li><b>잘 듣고 잘 보기</b> — 난청은 치매 위험 요인입니다. 잘 안 들리면 보청기를 권해요</li>
+        <li><b>잘 듣고 잘 보기</b> — 난청·시력 저하는 치매 위험 요인입니다</li>
         <li><b>혈압·혈당·콜레스테롤</b> 관리, 금연, 술 줄이기</li>
       </ul>
+      <p class="ref">Ngandu et al., Lancet 2015 (FINGER) · Livingston et al., Lancet 2024 (치매 위험요인 14가지)</p>
+    </section>
+
+    <section class="card">
+      <h2>👂 듣기 점검</h2>
+      <p class="small">아래 중 하나라도 해당되면 이비인후과에서 청력 검사를 받아 보세요. 난청은 고칠 수 있는 치매 위험 요인 중 영향이 큰 편이고, 보청기를 쓰면 뇌에 들어오는 자극이 다시 늘어납니다.</p>
+      <ul class="small" style="margin-bottom:0">
+        <li>TV 소리가 크다는 말을 가족에게 듣는다</li>
+        <li>말을 자주 되묻거나, 대답이 엉뚱하다는 말을 듣는다</li>
+        <li>식당처럼 시끄러운 곳에서 대화를 알아듣기 힘들다</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>진료가 필요한 경우</h2>
       <p class="small" style="margin:0">기억력이 <b>최근 몇 달 사이 눈에 띄게</b> 나빠졌다면 꼭 진료를 받아 보세요. 갑상선·비타민 B12 부족, 우울, 약 부작용처럼 치료하면 좋아지는 원인도 많습니다. <b>만 60세 이상은 가까운 보건소 치매안심센터에서 무료로 인지 선별검사</b>를 받을 수 있습니다.</p>
     </section>
 
     <section class="card">
       <h2>설정</h2>
       <label class="field"><span>부르는 이름 (인사말에 표시)</span><input id="set-name" maxlength="12" placeholder="예) 아버지" value="${esc(s.name)}"></label>
-      <label class="switch"><span>글씨 더 크게</span><input type="checkbox" id="set-big" ${s.big ? 'checked' : ''}></label>
+      <div class="field"><span>글씨 크기</span>
+        <div class="seg" id="set-scale">${TEXT_SCALES.map(([v, label]) => `<button type="button" data-scale="${v}" aria-pressed="${(s.scale || 1) === v}">${label}</button>`).join('')}</div>
+        <p class="muted small" style="margin:6px 0 0">휴대폰 설정의 글자 크기를 키우면 앱 글씨도 함께 커집니다. 여기서 한 번 더 키울 수 있어요.</p>
+      </div>
       <label class="switch"><span>효과음</span><input type="checkbox" id="set-sound" ${s.sound ? 'checked' : ''}></label>
     </section>
 
@@ -406,7 +501,14 @@ function helpView() {
     helpView();
   });
   $('#set-name').addEventListener('change', e => { store.get().settings.name = e.target.value.trim(); store.save(); });
-  $('#set-big').addEventListener('change', e => { store.get().settings.big = e.target.checked; store.save(); applySettings(); });
+  $('#set-scale').addEventListener('click', e => {
+    const b = e.target.closest('[data-scale]');
+    if (!b) return;
+    store.get().settings.scale = Number(b.dataset.scale);
+    store.save();
+    applySettings();
+    $('#set-scale').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
   $('#set-sound').addEventListener('change', e => { store.get().settings.sound = e.target.checked; store.save(); });
   $('#backup').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(store.get(), null, 1)], { type: 'application/json' });

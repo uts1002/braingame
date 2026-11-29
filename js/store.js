@@ -7,9 +7,9 @@ export const MEMORY_ROTATION = ['words', 'location', 'sequence'];
 function defaults() {
   return {
     v: 1,
-    settings: { name: '', big: false, sound: true },
+    settings: { name: '', scale: 1, sound: true },
     levels: {
-      speed: { ms: 500, stage: 1 },
+      speed: { ms: 600, stage: 0 },
       words: { n: 5 },
       location: { k: 3 },
       sequence: { span: 3 },
@@ -25,6 +25,8 @@ function merge(base, saved) {
   if (!saved || typeof saved !== 'object') return base;
   const out = { ...base, ...saved };
   out.settings = { ...base.settings, ...(saved.settings || {}) };
+  if (saved.settings?.big && !saved.settings?.scale) out.settings.scale = 1.15; // 옛 '글씨 크게' 설정
+  delete out.settings.big;
   out.levels = { ...base.levels };
   for (const k of Object.keys(base.levels)) {
     out.levels[k] = { ...base.levels[k], ...((saved.levels || {})[k] || {}) };
@@ -112,6 +114,29 @@ function refreshComplete(key) {
   const allGames = day.plan.every(g => day.done.includes(g));
   const recallOk = !day.plan.includes('words') || day.recallDone || !state.pending;
   day.complete = allGames && recallOk;
+}
+
+// ---------- 뇌 건강 생활 습관 ----------
+// 다영역 개입(FINGER)·Lancet 위원회 위험요인 중 매일 실천할 수 있는 것
+export const HABITS = [
+  { id: 'walk', icon: '🚶', name: '30분 걷기 · 몸 움직이기' },
+  { id: 'talk', icon: '💬', name: '누군가와 이야기 · 전화' },
+  { id: 'sleep', icon: '😴', name: '어젯밤 푹 잤어요' },
+  { id: 'food', icon: '🥗', name: '채소 · 생선 · 콩 챙겨 먹기' },
+];
+
+export function toggleHabit(id, key = todayKey()) {
+  const day = ensureDay(key);
+  day.habits ||= {};
+  day.habits[id] = !day.habits[id];
+  save();
+  return day.habits[id];
+}
+
+export function habitCount(id, days = 7) {
+  let n = 0;
+  for (let i = 0; i < days; i++) if (state.days[addDays(todayKey(), -i)]?.habits?.[id]) n++;
+  return n;
 }
 
 // ---------- 기록 ----------

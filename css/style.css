@@ -228,7 +228,6 @@ a { color: var(--accent); }
 .arena .fix { font-size: 1.6rem; color: var(--ink-soft); }
 .arena .slot img, .arena .center img { width: 82%; height: 82%; object-fit: contain; display: block; }
 .arena .dis { display: block; width: 52%; aspect-ratio: 1; border-radius: 6px; background: #9b9384; }
-.choice img { width: 5.2rem; height: 5.2rem; object-fit: contain; }
 .arena.masked .slot, .arena.masked .center {
   background:
     repeating-linear-gradient(45deg, #9c9483 0 4px, #e6dfd0 4px 8px),
@@ -237,6 +236,55 @@ a { color: var(--accent); }
 }
 .slot.reveal-ok { outline: 4px solid var(--good); }
 .slot.reveal-bad { outline: 4px solid var(--bad); }
+
+/* ---- 순간 포착: 카드 뒤집기 ---- */
+.sp-status {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 3.3em; margin: 0 0 8px; text-align: center; font-weight: 800; font-size: 1.15rem; line-height: 1.3;
+}
+.sp-status small { font-size: .8rem; color: var(--ink-soft); font-weight: 700; }
+.sp-status.ok { color: var(--good); }
+.sp-status.bad { color: var(--bad); }
+.sp-board {
+  position: relative; aspect-ratio: 1; margin: 0 auto;
+  width: min(100%, 400px, calc(100dvh - 23rem));
+  background: var(--surface); border: 2px solid var(--line); border-radius: 20px;
+  user-select: none; -webkit-user-select: none;
+}
+.sp-card {
+  position: absolute; transform: translate(-50%, -50%); padding: 0; overflow: hidden;
+  display: grid; place-items: center; border: 3px solid #fff; border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  background-color: var(--accent);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 6px, transparent 6px 12px);
+}
+.sp-center { left: 50%; top: 50%; width: 27%; aspect-ratio: 3 / 4; }
+.sp-board.solo .sp-center { width: 42%; }
+.sp-slot { width: 16%; aspect-ratio: 3 / 4; cursor: default; }
+.sp-slot:disabled { opacity: 1; }
+.sp-card .face {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: #fffdf8; opacity: 0;
+}
+.sp-board.up .sp-card .face { opacity: 1; }
+.sp-board.reveal .sp-card .face { transition: opacity .3s; }
+.sp-card .face img { width: 84%; height: 84%; object-fit: contain; }
+.sp-card .dis { display: block; width: 55%; aspect-ratio: 1; border-radius: 6px; background: #9b9384; }
+.sp-card .cd { position: relative; color: #fff; font-size: 2.6rem; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.sp-slot.pickable { cursor: pointer; box-shadow: 0 0 0 4px var(--warm), 0 2px 6px rgba(0,0,0,.25); animation: pick-pulse 1.4s ease-in-out infinite; }
+.sp-slot.pickable:active { transform: translate(-50%, -50%) scale(.94); }
+.sp-slot.mark-ok { box-shadow: 0 0 0 5px var(--good), 0 2px 6px rgba(0,0,0,.25); }
+.sp-slot.mark-bad { box-shadow: 0 0 0 5px var(--bad), 0 2px 6px rgba(0,0,0,.25); }
+@keyframes pick-pulse { 50% { box-shadow: 0 0 0 7px rgba(201,133,43,.45), 0 2px 6px rgba(0,0,0,.25); } }
+.sp-answer { min-height: 8.5rem; margin-top: 12px; }
+.sp-answer .choice { min-height: 7.5rem; }
+.choice img { width: 4.4rem; height: 4.4rem; object-fit: contain; }
+.choice:disabled { cursor: default; }
+.choice.chosen { border-color: var(--accent); }
+.choice.right { border-color: var(--good); background: #e2f1e7; }
+.choice.wrong { border-color: var(--bad); background: #f7e3de; }
 
 /* ---- 물건 카드 그리드 (장보기 / 물건 위치) ---- */
 .item-show { text-align: center; padding: 10px 0; }

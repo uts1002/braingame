@@ -120,10 +120,10 @@ function refreshComplete(key) {
 // ---------- 뇌 건강 생활 습관 ----------
 // 다영역 개입(FINGER)·Lancet 위원회 위험요인 중 매일 실천할 수 있는 것
 export const HABITS = [
-  { id: 'walk', icon: '🚶', name: '30분 걷기 · 몸 움직이기' },
-  { id: 'talk', icon: '💬', name: '누군가와 이야기 · 전화' },
-  { id: 'sleep', icon: '😴', name: '어젯밤 푹 잤어요' },
-  { id: 'food', icon: '🥗', name: '채소 · 생선 · 콩 챙겨 먹기' },
+  { id: 'walk', img: 'h-walk', name: '30분 걷기' },
+  { id: 'talk', img: 'h-talk', name: '대화·전화' },
+  { id: 'sleep', img: 'h-sleep', name: '푹 잤어요' },
+  { id: 'food', img: 'h-food', name: '골고루 식사' },
 ];
 
 export function toggleHabit(id, key = todayKey()) {

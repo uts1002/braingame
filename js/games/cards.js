@@ -19,7 +19,6 @@ export async function runReview(stage) {
       <p class="sub">남은 카드 ${queue.length + 1}장</p>
       <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
         <div class="flash"><div class="q">${esc(c.q)}</div></div>
-        <p class="sub">답을 먼저 마음속으로, 또는 소리 내어 말해 보세요.</p>
       </div>
       <button class="btn" type="button" data-go>답 확인하기</button>
     `);
@@ -46,8 +45,7 @@ export async function runReview(stage) {
 
   await stage.result({
     title: '복습 끝',
-    big: `${total}번 중 ${right}번 맞힘`,
-    note: '맞힌 카드는 며칠 뒤에, 헷갈린 카드는 내일 다시 나옵니다.',
+    big: `${total}장 중 ${right}장`,
   });
   return { right, total };
 }

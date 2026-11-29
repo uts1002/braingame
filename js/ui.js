@@ -178,32 +178,29 @@ export class Stage {
       this.signal.addEventListener('abort', onAbort, { once: true });
     });
   }
-  // 게임 설명 화면 — 단계 목록 + 팁 + 읽어주기 + 시작 버튼
-  async howto({ title, steps, tip, start = '시작하기' }) {
-    const speech = [title, ...steps, tip || ''].join('. ');
+  // 게임 안내 — 그림 하나 + 짧은 두 줄 + 시작 버튼
+  async howto({ title, img, lines, start = '시작' }) {
+    const speech = [title, ...lines].join('. ').replace(/<[^>]+>/g, '');
     this.render(`
-      <div class="grow stack">
-        <h2 class="center">${esc(title)}</h2>
-        <div class="howto">
-          <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
-          ${tip ? `<div class="tip"><b>요령</b> · ${tip}</div>` : ''}
-          <div class="center"><button class="speak-btn" type="button" data-speak>🔊 소리로 듣기</button></div>
-        </div>
+      <div class="grow intro">
+        ${img ? `<img class="intro-img" src="img/${img}.webp" alt="">` : ''}
+        <h1>${esc(title)}</h1>
+        ${lines.map(l => `<p>${l}</p>`).join('')}
+        <button class="speak-btn" type="button" data-speak aria-label="소리로 듣기">🔊 듣기</button>
       </div>
       <button class="btn" type="button" data-go>${esc(start)}</button>
     `);
-    const onSpeak = e => { if (e.target.closest('[data-speak]')) speak(speech.replace(/<[^>]+>/g, '')); };
+    const onSpeak = e => { if (e.target.closest('[data-speak]')) speak(speech); };
     this.body.addEventListener('click', onSpeak);
     try { await this.click('[data-go]'); } finally { this.body.removeEventListener('click', onSpeak); stopSpeak(); }
   }
-  // 결과 화면
-  async result({ title, big, rows = [], note = '', next = '확인' }) {
+  // 결과 — 큰 숫자 하나 + 한 줄
+  async result({ title, big, note = '', next = '확인' }) {
     this.render(`
-      <div class="grow stack">
-        <h2 class="center">${esc(title)}</h2>
+      <div class="grow intro">
+        <p class="result-title">${esc(title)}</p>
         ${big ? `<div class="result-big">${big}</div>` : ''}
-        ${rows.length ? `<div class="card">${rows.map(([k, v]) => `<div class="result-row"><span>${k}</span><b>${v}</b></div>`).join('')}</div>` : ''}
-        ${note ? `<p class="center muted">${note}</p>` : ''}
+        ${note ? `<p class="muted">${note}</p>` : ''}
       </div>
       <button class="btn" type="button" data-go>${esc(next)}</button>
     `);
@@ -219,8 +216,8 @@ export function josa(word, a, b) {
 }
 
 export function praise(ratio) {
-  if (ratio >= 1) return '완벽해요!';
-  if (ratio >= 0.8) return '아주 잘하셨어요!';
-  if (ratio >= 0.5) return '잘하셨어요!';
-  return '괜찮아요, 꾸준함이 중요해요.';
+  if (ratio >= 1) return '다 맞히셨어요';
+  if (ratio >= 0.8) return '아주 잘하셨어요';
+  if (ratio >= 0.5) return '잘하셨어요';
+  return '괜찮아요';
 }

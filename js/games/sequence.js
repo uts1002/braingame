@@ -30,12 +30,8 @@ export default {
 
     await stage.howto({
       title: '순서 따라하기',
-      steps: [
-        '네모 9개 중 몇 개에 <b>차례로 불</b>이 켜집니다.',
-        '불이 다 꺼지면 <b>켜진 순서 그대로</b> 눌러 주세요.',
-        `모두 ${TRIALS}번 합니다. 두 번 연속 맞히면 한 칸 길어지고, 틀리면 바로 한 칸 짧아져요.`,
-      ],
-      tip: '"왼쪽 위, 가운데, 오른쪽 아래"처럼 속으로 길을 말하거나, 손가락으로 그림을 그리듯 기억해 보세요.',
+      img: 'tile-sequence',
+      lines: ['불이 켜진 순서를 잘 보고', '똑같이 눌러 주세요.'],
     });
 
     let best = 0;
@@ -84,7 +80,7 @@ export default {
         wins++;
         if (wins >= 2) { span = Math.min(MAX_SPAN, span + 1); wins = 0; }
       } else {
-        status.innerHTML = '<span style="color:var(--bad)">아까운걸요! 정답은 이 순서예요</span>';
+        status.innerHTML = '<span style="color:var(--bad)">정답은 이 순서예요</span>';
         soundBad();
         await stage.sleep(600);
         for (const n of seq) { // 정답 다시 보여주기
@@ -107,11 +103,7 @@ export default {
     await stage.result({
       title: praise(correctCount / TRIALS),
       big: best ? `${best}칸` : '연습 완료',
-      rows: [
-        ['맞힌 횟수', `${TRIALS}번 중 ${correctCount}번`],
-        ['지금까지 최고', `${Math.max(prevBest, best)}칸`],
-      ],
-      note: best > prevBest && prevBest > 0 ? '최고 기록을 새로 세우셨어요!' : '70대에는 보통 3~5칸 정도를 기억합니다. 한 칸씩 천천히 늘려 가요.',
+      note: best > prevBest && prevBest > 0 ? '최고 기록이에요' : '',
     });
     return { metric: best };
   },

@@ -55,4 +55,5 @@ export const SPEED = {
 export const ALL_IMAGES = [
   ...GROCERY.map(g => g.img), ...BELONGINGS.map(b => b.img), ...ROOMS.map(r => r.img),
   SPEED.star, ...SPEED.center.map(c => c.img),
+  'tile-speed', 'tile-words', 'tile-sequence', 'tile-cards', 'h-walk', 'h-talk', 'h-sleep', 'h-food',
 ];

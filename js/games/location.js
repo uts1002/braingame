@@ -27,7 +27,7 @@ function sceneHtml(room, { placed = new Map(), picking = false, extraCls = '' } 
 
 export default {
   id: 'location',
-  name: '물건 어디 뒀더라',
+  name: '어디 뒀더라',
   icon: '🔑',
   desc: '방 안 어디에 물건을 뒀는지 기억하기',
   async run(stage) {
@@ -37,13 +37,9 @@ export default {
     const room = shuffle(ROOMS.filter(r => r.id !== lv.lastRoom))[0] || ROOMS[0];
 
     await stage.howto({
-      title: '물건 어디 뒀더라',
-      steps: [
-        `${room.name} 그림에 물건 <b>${k}개</b>가 놓여 있습니다.`,
-        '어느 물건이 어디에 있는지 천천히 봐 두세요.',
-        '그다음 물건을 하나씩 보여드리면, <b>있던 자리</b>를 눌러 주세요.',
-      ],
-      tip: '물건과 장소를 하나의 장면으로 상상하고 소리 내어 말해 보세요. 예) "<b>소파</b>에 앉았더니 <b>안경</b>이 엉덩이에 깔렸네!" 집에서 물건을 내려놓을 때도 이렇게 한마디 하시면 도움이 됩니다.',
+      title: '어디 뒀더라',
+      img: 'obj-key',
+      lines: [`방에 물건 <b>${k}개</b>가 놓여 있어요.`, '어디 있었는지 맞혀 보세요.'],
     });
 
     const objs = sample(BELONGINGS, k);
@@ -76,7 +72,7 @@ export default {
           <p class="prompt" style="margin:0" id="askq">${esc(josa(o.n, '는', '은'))} 어디 있었나요?</p>
         </div>
         ${sceneHtml(room, { picking: true, extraCls: 'picking' })}
-        <p class="sub small" style="margin-top:8px">${i + 1} / ${order.length} · 동그라미를 눌러 주세요</p>
+        <p class="sub small" style="margin-top:8px">${i + 1} / ${order.length}</p>
       `);
       const btn = await stage.click('[data-spot]');
       const ok = Number(btn.dataset.spot) === ans.id;
@@ -105,9 +101,7 @@ export default {
     await stage.result({
       title: praise(correct / k),
       big: `${k}개 중 ${correct}개`,
-      note: nextK > k ? '두 번 연속 다 맞히셔서 다음에는 물건이 하나 늘어납니다.'
-        : perfect ? '한 번 더 다 맞히시면 물건이 하나 늘어나요.'
-        : '오늘 집에서 열쇠나 안경을 내려놓을 때도 장면을 떠올려 보세요.',
+      note: nextK > k ? '다음엔 물건이 하나 늘어요' : '',
     });
     return { metric: correct };
   },

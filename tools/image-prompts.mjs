@@ -61,4 +61,15 @@ export const BATCHES = [
     icon('g-battery', 'two AA batteries'), icon('g-socks', 'a pair of gray socks'), icon('g-gloves', 'a pair of knitted red gloves'),
     icon('g-chicken', 'a whole raw chicken'),
   ],
+  [
+    // 게임 목록 타일·생활 습관 아이콘
+    icon('tile-speed', 'two playing cards side by side, the left one face down with a green diamond pattern back, the right one face up showing a red apple'),
+    icon('tile-words', 'a woven shopping basket filled with an apple, a carrot, a milk carton and a loaf of bread'),
+    icon('tile-sequence', 'a 3 by 3 grid of rounded square buttons, beige, with three of them glowing warm yellow'),
+    icon('tile-cards', 'a small stack of index cards with a red push pin and a check mark on the top card'),
+    icon('h-walk', 'a pair of comfortable walking sneakers'),
+    icon('h-talk', 'two speech bubbles overlapping, one green and one orange, no text inside'),
+    icon('h-sleep', 'a fluffy white pillow with a yellow crescent moon above it'),
+    icon('h-food', 'a bowl of fresh salad with vegetables, tofu and a piece of grilled fish'),
+  ],
 ];

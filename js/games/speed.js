@@ -50,17 +50,11 @@ export default {
     const distract = lv.stage >= 2;
 
     await stage.howto({
-      title: `순간 포착 · ${lv.stage + 1}단계`,
-      steps: [
-        '가운데 카드에 <b>3, 2, 1</b> 숫자가 나오면 가운데 카드를 바라보세요.',
-        withStar
-          ? '"톡" 소리와 함께 카드들이 <b>잠깐 뒤집혔다가</b> 다시 덮입니다. 가운데에는 <b>사과나 바나나</b>, 바깥 카드 하나에는 <b>별</b>이 있어요.'
-          : '"톡" 소리와 함께 카드가 <b>잠깐 뒤집혔다가</b> 다시 덮입니다. <b>사과</b>인지 <b>바나나</b>인지 봐 두세요.',
-        withStar ? '가운데 그림을 고른 다음, <b>별이 있던 카드</b>를 눌러 주세요.' : '아래에서 무엇이었는지 골라 주세요.',
-        distract ? '이번 단계에는 바깥 카드에 <b>회색 그림</b>도 섞여 나옵니다. 별만 찾으세요.' : '잘 맞히면 카드가 조금씩 더 빨리 덮이고, 어려우면 천천히 덮여요.',
-      ],
-      tip: '<b>빨리 누르는 게임이 아니에요.</b> 답은 천천히 고르셔도 됩니다. 얼마나 짧게 보고도 알아보는지를 키우는 훈련이에요. 틀려도 저절로 쉬워지니 걱정 마세요.',
-      start: '카드 보기 시작',
+      title: '순간 포착',
+      img: 'tile-speed',
+      lines: withStar
+        ? ['카드가 잠깐 뒤집혀요.', '가운데 그림과 <b>별</b>이 있던 카드를 맞혀 보세요.']
+        : ['카드가 잠깐 뒤집혀요.', '<b>사과</b>인지 <b>바나나</b>인지 맞혀 보세요.'],
     });
 
     // 그림을 미리 풀어 두어야 짧은 순간 표시가 늦어지지 않는다
@@ -188,18 +182,11 @@ export default {
     store.addHistory('speed', threshold, { stage: lv.stage, correct: correctCount, trials: TRIALS });
 
     const sec = v => `${(v / 1000).toFixed(2)}초`;
-    const rows = [['맞힌 횟수', `${TRIALS}번 중 ${correctCount}번`]];
-    if (prev && prev.detail?.stage === lv.stage) {
-      rows.push(['지난번', sec(prev.metric)]);
-    }
-    if (nextStage > lv.stage) rows.push(['다음 단계', nextStage === 1 ? '바깥 카드에서 별 찾기가 더해져요' : '회색 방해 그림이 섞여 나와요']);
     const faster = prev && prev.detail?.stage === lv.stage && threshold < prev.metric;
-
     await stage.result({
-      title: faster ? '지난번보다 빨라졌어요!' : '순간 포착 끝',
+      title: faster ? '지난번보다 빨라졌어요' : `${TRIALS}번 중 ${correctCount}번 맞힘`,
       big: sec(threshold),
-      rows,
-      note: `카드가 <b>${sec(threshold)}</b>만 보였다가 덮여도 알아보셨다는 뜻이에요. 숫자가 작을수록 좋아요.`,
+      note: nextStage > lv.stage ? (nextStage === 1 ? '다음엔 별 찾기도 함께 해요' : '다음엔 회색 그림이 섞여 나와요') : '',
     });
     return { metric: threshold };
   },

@@ -140,6 +140,68 @@ export function habitCount(id, days = 7) {
   return n;
 }
 
+// ---------- 점수 ----------
+// 저장된 기록(history·days)에서 매번 계산한다 → 따로 저장하지 않으니 어긋날 일이 없고,
+// 나중에 서버와 연동해도 같은 데이터만 올리면 같은 점수가 나온다.
+// 실력보다 '꾸준함'에 무게: 게임을 하면 오르고, 틀려서 깎이는 일은 없다.
+export const POINTS = { game: 20, extraPlay: 5, maxExtra: 3, complete: 50, habit: 10, streakStep: 10, streakMax: 50 };
+const SCORED_GAMES = new Set(['speed', 'words', 'recall', 'location', 'sequence', 'cards']);
+
+export const LEVELS = [
+  { min: 0, name: '새싹', img: 'lv-1' },
+  { min: 300, name: '떡잎', img: 'lv-2' },
+  { min: 1000, name: '어린 나무', img: 'lv-3' },
+  { min: 2500, name: '나무', img: 'lv-4' },
+  { min: 5000, name: '큰 나무', img: 'lv-5' },
+  { min: 10000, name: '숲', img: 'lv-6' },
+];
+
+function streakAt(key) {
+  let n = 0;
+  while (state.days[key]?.complete) { n++; key = addDays(key, -1); }
+  return n;
+}
+
+export function dayScore(key) {
+  const plays = {};
+  for (const h of state.history) {
+    if (h.date === key && SCORED_GAMES.has(h.game)) plays[h.game] = (plays[h.game] || 0) + 1;
+  }
+  let pts = 0;
+  for (const n of Object.values(plays)) pts += POINTS.game + Math.min(n - 1, POINTS.maxExtra) * POINTS.extraPlay;
+  const day = state.days[key];
+  if (day?.complete) {
+    pts += POINTS.complete;
+    pts += Math.min(POINTS.streakMax, (streakAt(key) - 1) * POINTS.streakStep);
+  }
+  pts += Object.values(day?.habits || {}).filter(Boolean).length * POINTS.habit;
+  return pts;
+}
+
+function scoredKeys() {
+  const keys = new Set(Object.keys(state.days));
+  for (const h of state.history) keys.add(h.date);
+  return [...keys];
+}
+export function totalScore() {
+  return scoredKeys().reduce((sum, k) => sum + dayScore(k), 0);
+}
+// 이번 주(월요일 시작) 점수
+export function weekScore(key = todayKey()) {
+  const dow = (keyToDate(key).getDay() + 6) % 7; // 월=0
+  let sum = 0;
+  for (let i = 0; i <= dow; i++) sum += dayScore(addDays(key, -i));
+  return sum;
+}
+export function levelOf(total = totalScore()) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && total >= LEVELS[i + 1].min) i++;
+  const cur = LEVELS[i];
+  const next = LEVELS[i + 1] || null;
+  const progress = next ? (total - cur.min) / (next.min - cur.min) : 1;
+  return { ...cur, index: i, next, progress, total };
+}
+
 // ---------- 기록 ----------
 export function addHistory(game, metric, detail = {}) {
   state.history.push({ date: todayKey(), ts: Date.now(), game, metric, detail });

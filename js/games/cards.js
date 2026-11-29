@@ -43,6 +43,7 @@ export async function runReview(stage) {
     if (!ok && !c.retried) queue.push({ ...c, retried: true });
   }
 
+  store.addHistory('cards', right, { total });
   await stage.result({
     title: '복습 끝',
     big: `${total}장 중 ${right}장`,

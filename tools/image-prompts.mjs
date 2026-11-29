@@ -72,4 +72,13 @@ export const BATCHES = [
     icon('h-sleep', 'a fluffy white pillow with a yellow crescent moon above it'),
     icon('h-food', 'a bowl of fresh salad with vegetables, tofu and a piece of grilled fish'),
   ],
+  [
+    // 누적 점수 성장 단계 (모두 같은 흙더미 위, 같은 시점)
+    icon('lv-1', 'a big round mound of brown soil with only one very tiny curled light-green shoot barely poking out of the top, the shoot is much smaller than the soil'),
+    icon('lv-2', 'a small seedling with two round leaves on a small mound of brown soil'),
+    icon('lv-3', 'a young sapling with a thin trunk and a few leaves on a small mound of brown soil'),
+    icon('lv-4', 'a small healthy tree with a round green crown on a small mound of brown soil'),
+    icon('lv-5', 'a big leafy tree with a thick trunk and a full green crown with a few red fruits on a mound of soil'),
+    icon('lv-6', 'three trees of different sizes together forming a small lush forest on a grassy mound'),
+  ],
 ];

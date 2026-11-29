@@ -49,12 +49,23 @@ function habitsHtml(day) {
       ${pic(h.img)}<span>${h.name}</span><i class="ck" aria-hidden="true">✓</i></button>`;
   }).join('')}</div>`;
 }
-function bindHabits(root) {
+function bindHabits(root, onChange) {
   root?.addEventListener('click', e => {
     const b = e.target.closest('[data-habit]');
     if (!b) return;
     b.setAttribute('aria-pressed', String(store.toggleHabit(b.dataset.habit)));
+    onChange?.();
   });
+}
+const fmt = n => n.toLocaleString('ko-KR');
+function scoreHtml() {
+  const lv = store.levelOf();
+  return `<a class="score" href="#records">
+    ${pic(lv.img, 'score-img')}
+    <span class="score-main"><b>${lv.name}</b><span>${fmt(lv.total)}점</span>
+      ${lv.next ? `<i class="bar" aria-hidden="true"><i style="width:${Math.round(lv.progress * 100)}%"></i></i>` : ''}</span>
+    <span class="score-week">이번 주<b>${fmt(store.weekScore())}</b></span>
+  </a>`;
 }
 function weekDots() {
   const today = store.todayKey();
@@ -89,6 +100,7 @@ function runDaily() {
   return withStage('오늘의 훈련', async stage => {
     const key = store.todayKey();
     const day = store.ensureDay(key);
+    const levelBefore = store.levelOf().index;
     const total = day.plan.length;
     for (let i = 0; i < total; i++) {
       const gid = day.plan[i];
@@ -113,14 +125,26 @@ function runDaily() {
       if (b.hasAttribute('data-go')) await runReview(stage);
     }
     stage.setTitle('오늘의 훈련');
+    const lv = store.levelOf();
+    if (lv.index > levelBefore) {
+      stage.render(`
+        <div class="grow intro">${pic(lv.img, 'intro-img')}<p class="result-title">한 단계 자랐어요</p><div class="result-big">${lv.name}</div></div>
+        <button class="btn" type="button" data-go>확인</button>
+      `);
+      await stage.click('[data-go]');
+    }
     stage.render(`
       <div class="grow">
-        <div class="intro" style="padding-top:8px"><h1>오늘 훈련 끝</h1><p class="muted">오늘 하신 것도 눌러 주세요</p></div>
+        <div class="intro" style="padding-top:8px"><h1>오늘 훈련 끝</h1>
+          <div class="result-big" id="today-pts">+${fmt(store.dayScore(key))}점</div>
+          <p class="muted">오늘 하신 것도 눌러 주세요</p></div>
         <div id="habits">${habitsHtml(day)}</div>
       </div>
       <button class="btn" type="button" data-go>확인</button>
     `);
-    bindHabits(stage.body.querySelector('#habits'));
+    bindHabits(stage.body.querySelector('#habits'), () => {
+      stage.body.querySelector('#today-pts').textContent = `+${fmt(store.dayScore(key))}점`;
+    });
     await stage.click('[data-go]');
   });
 }
@@ -167,6 +191,7 @@ function homeView() {
   view.innerHTML = `
     <p class="h-date">${niceDate()}</p>
     <h1 class="h-title">${name ? `${esc(name)}, ` : ''}오늘의 훈련</h1>
+    <div id="score">${scoreHtml()}</div>
     <ul class="plan">${plan}</ul>
     ${main}
     ${extra.length ? `<div class="stack" style="margin-top:12px">${extra.join('')}</div>` : ''}
@@ -175,7 +200,7 @@ function homeView() {
     <h2 class="sec">이번 주</h2>
     ${weekDots()}
   `;
-  bindHabits($('#habits'));
+  bindHabits($('#habits'), () => { $('#score').innerHTML = scoreHtml(); });
   $('#go-daily')?.addEventListener('click', runDaily);
   $('#go-recall')?.addEventListener('click', runRecallOnly);
   $('#go-cards')?.addEventListener('click', runCardsOnly);
@@ -226,7 +251,9 @@ function recordsView() {
 
   view.innerHTML = `
     <h1 class="h-title">기록</h1>
-    <div class="stat-row">
+    ${scoreHtml()}
+    <div class="stat-row three">
+      <div><b>${fmt(store.weekScore())}</b><span>이번 주 점수</span></div>
       <div><b>${days}</b><span>훈련한 날</span></div>
       <div><b>${store.streak()}</b><span>연속</span></div>
     </div>

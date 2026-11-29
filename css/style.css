@@ -85,6 +85,21 @@ img { -webkit-user-drag: none; }
 .h-title { font-size: 1.6rem; font-weight: 800; margin: 2px 0 16px; }
 .sec { font-size: 1.05rem; font-weight: 800; color: var(--ink-soft); margin: 30px 0 10px; }
 
+/* 점수 줄: 성장 그림 + 단계·누적 점수 + 이번 주 */
+.score {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 14px;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 16px;
+  color: var(--ink); text-decoration: none;
+}
+.score-img { width: 3.4rem; height: 3.4rem; object-fit: contain; flex: none; }
+.score-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.score-main b { font-size: 1.1rem; }
+.score-main span { color: var(--ink-soft); font-weight: 700; font-size: .9rem; }
+.score .bar { display: block; height: 8px; border-radius: 99px; background: var(--tile); overflow: hidden; margin-top: 5px; }
+.score .bar i { display: block; height: 100%; background: var(--accent); }
+.score-week { text-align: right; color: var(--ink-soft); font-weight: 700; font-size: .8rem; }
+.score-week b { display: block; color: var(--accent); font-size: 1.3rem; }
+
 .plan { list-style: none; margin: 0 0 14px; padding: 0; }
 .plan li {
   display: flex; align-items: center; gap: 14px; padding: 10px 0;
@@ -134,6 +149,10 @@ img { -webkit-user-drag: none; }
 
 /* ---------- 기록 ---------- */
 .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.stat-row.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-row.three div { padding: 12px 4px; }
+.stat-row.three b { font-size: 1.5rem; }
+.stat-row.three span { font-size: .78rem; }
 .stat-row div { background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; }
 .stat-row b { display: block; font-size: 2rem; color: var(--accent); line-height: 1.1; }
 .stat-row span { color: var(--ink-soft); font-weight: 700; font-size: .9rem; }

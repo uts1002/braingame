@@ -8,10 +8,12 @@ const MIN_K = 2;
 const MAX_K = 6;
 
 function sceneHtml(room, { placed = new Map(), picking = false, extraCls = '' } = {}) {
+  let order = 0;
   const spots = room.spots.map(s => {
     const obj = placed.get(s.id);
     if (obj) {
-      return `<div class="scene-obj" style="left:${s.x}%;top:${s.y}%" data-spot="${s.id}">
+      // 흰 원 배지 위에 물건 — 하나씩 차례로 튀어나온다
+      return `<div class="scene-obj" style="left:${s.x}%;top:${s.y}%;animation-delay:${0.2 + 0.45 * order++}s" data-spot="${s.id}">
         <img src="${imgSrc(obj.img)}" alt="${esc(obj.n)}"><span class="tag">${esc(obj.n)}</span></div>`;
     }
     if (picking) {
@@ -55,7 +57,7 @@ export default {
     stage.render(`
       <p class="prompt" style="margin-bottom:6px">어디에 무엇이 있나요?</p>
       <div class="progress"><i id="bar" style="width:100%;transition:width ${studyMs}ms linear"></i></div>
-      ${sceneHtml(room, { placed })}
+      ${sceneHtml(room, { placed, extraCls: 'study' })}
       <div style="height:12px"></div>
       <button class="btn secondary" type="button" data-go>다 외웠어요</button>
     `);

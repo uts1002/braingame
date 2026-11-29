@@ -1,12 +1,12 @@
 // 장보기 기억 — 이야기 만들기(정교화 부호화) + 소리 내어 떠올리기(인출 연습)
 // + 다른 게임을 한 뒤 다시 떠올리기(지연 회상). 기억 전략 훈련 계열.
 import * as store from '../store.js';
-import { GROCERY } from '../items.js';
+import { GROCERY, imgSrc } from '../items.js';
 import { esc, sample, shuffle, soundOk, praise, josa } from '../ui.js';
 
-const SHOW_MS = 3000;
-const MIN_N = 4;
-const MAX_N = 10;
+const SHOW_MS = 4000;
+const MIN_N = 3;
+const MAX_N = 8;
 
 // 고르기 판 — 정답 ids + 섞을 오답 수
 async function pickRound(stage, { title, targetIds, avoidIds = [] }) {
@@ -20,7 +20,7 @@ async function pickRound(stage, { title, targetIds, avoidIds = [] }) {
     <p class="prompt">${esc(title)}</p>
     <p class="sub">기억나는 물건을 모두 누르세요 (${n}개)</p>
     <div class="grid-pick ${cols4 ? 'cols4' : ''}" id="pg">
-      ${cards.map(c => `<button class="pick" type="button" data-id="${c.id}">${c.e}<small>${esc(c.n)}</small></button>`).join('')}
+      ${cards.map(c => `<button class="pick" type="button" data-id="${c.id}"><img src="${imgSrc(c.img)}" alt=""><small>${esc(c.n)}</small></button>`).join('')}
     </div>
     <div style="height:14px"></div>
     <button class="btn" type="button" data-go>다 골랐어요</button>
@@ -90,7 +90,7 @@ export default {
         <div class="progress"><i style="width:${((i + 1) / n) * 100}%"></i></div>
         <p class="sub">${i + 1} / ${n}</p>
         <div class="grow" style="display:flex;align-items:center;justify-content:center">
-          <div class="item-show"><div class="emo">${it.e}</div><div class="nm">${esc(it.n)}</div></div>
+          <div class="item-show"><img class="emo-img" src="${imgSrc(it.img)}" alt=""><div class="nm">${esc(it.n)}</div></div>
         </div>
         <p class="sub">${i === 0 ? '이야기의 시작!' : `앞의 ${esc(josa(items[i - 1].n, '와', '과'))} 어떻게 이어질까요?`}</p>
       `);
@@ -102,10 +102,13 @@ export default {
     const r = await pickRound(stage, { title: '어떤 물건이 있었나요?', targetIds: ids });
 
     // 난이도 조절
+    // 두 번 연속 완벽하면 하나 늘리고, 절반 넘게 놓치면 하나 줄인다
     let nextN = n;
-    if (r.hits === n && r.fa === 0) nextN = n + 1;
-    else if (r.hits / n < 0.6) nextN = n - 1;
-    st.levels.words.n = Math.min(MAX_N, Math.max(MIN_N, nextN));
+    const perfect = r.hits === n && r.fa === 0;
+    let streak = perfect ? (st.levels.words.streak || 0) + 1 : 0;
+    if (streak >= 2) { nextN = n + 1; streak = 0; }
+    else if (r.hits / n < 0.5) nextN = n - 1;
+    st.levels.words = { n: Math.min(MAX_N, Math.max(MIN_N, nextN)), streak };
     st.pending = { ids, ts: Date.now(), date: store.todayKey() };
     store.addHistory('words', r.hits, { n, fa: r.fa });
 

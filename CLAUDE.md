@@ -79,3 +79,6 @@ for f in js/*.js js/games/*.js; do node --check "$f"; done   # 문법 검사
 - `app.js`에서 게임 모듈을 `location`이라는 이름으로 import하면 `window.location`을 가려 라우터가 깨진다 → `locationGame`으로 import.
 - `python -m http.server`는 브라우저 HTTP 캐시 때문에 고친 파일이 안 보인다 → 개발은 `tools/serve.py`(no-cache), SW는 `fetch(req, {cache:'no-cache'})`.
 - 파일을 고친 뒤 배포할 때 `sw.js`의 `VERSION`을 안 올리면 설치된 폰에 반영이 늦다.
+- SW가 `ignoreSearch: true`로 캐시를 찾으므로 `?v=` 쿼리로는 새 파일이 안 온다 → 개발 중엔 SW 해제+캐시 삭제 후 새로고침.
+- Codex CLI(Windows)는 샌드박스 도우미 실행 실패로 파일 복사를 못 한다 → 생성 경로만 받아 `tools/gen-images.mjs`가 직접 복사.
+- 난이도 시작값을 높이면 70대 사용자는 첫날부터 좌절한다(실제 피드백) → 바꿀 땐 시뮬레이션으로 정답률 75~90% 확인.

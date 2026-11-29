@@ -9,10 +9,11 @@ function defaults() {
     v: 1,
     settings: { name: '', scale: 1, sound: true },
     levels: {
-      speed: { ms: 600, stage: 0 },
-      words: { n: 5 },
-      location: { k: 3 },
-      sequence: { span: 3 },
+      // 70대 기준 시작값 — 쉽게 시작해서 천천히 오른다
+      speed: { ms: 700, stage: 0 },
+      words: { n: 4, streak: 0 },
+      location: { k: 2, streak: 0 },
+      sequence: { span: 2 },
     },
     history: [], // {date, ts, game, metric, detail}
     days: {},    // 'YYYY-MM-DD' -> {plan:[], done:[], recallDone, complete}

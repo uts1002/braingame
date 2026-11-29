@@ -3,8 +3,10 @@
 // 2번 연속 맞히면 더 짧게, 틀리면 더 길게 (2-down/1-up 계단법 → 약 71% 정답률에 수렴).
 import * as store from '../store.js';
 import { esc, randInt, soundOk, soundBad } from '../ui.js';
+import { SPEED, imgSrc } from '../items.js';
 
-const CENTER = [{ e: '🍎', n: '사과' }, { e: '🍌', n: '바나나' }];
+const CENTER = SPEED.center.map(c => ({ ...c, e: `<img src="${imgSrc(c.img)}" alt="${c.n}">` }));
+const STAR = `<img src="${imgSrc(SPEED.star)}" alt="별">`;
 // 단계: 0 = 가운데 그림만, 1 = 가운데 + 바깥 별, 2 = 회색 네모 방해물까지 (ACTIVE 속도 훈련의 진행 순서)
 const TRIALS = 16;
 const MIN_MS = 34;
@@ -23,10 +25,10 @@ function arenaHtml({ center = '', star = -1, distract = false, pick = false, mas
     let content = '';
     let cls = 'slot';
     if (pick) cls += ' pick';
-    else if (i === star) content = '⭐';
-    else if (distract && star >= 0) content = '<span style="color:#8d8676">■</span>';
+    else if (i === star) content = STAR;
+    else if (distract && star >= 0) content = '<span class="dis"></span>';
     if (mark && mark.i === i) cls += mark.ok ? ' reveal-ok' : ' reveal-bad';
-    if (mark && mark.answer === i && !pick) content = '⭐';
+    if (mark && mark.answer === i && !pick) content = STAR;
     slots += `<div class="${cls}" data-slot="${i}" style="left:${x}%;top:${y}%">${content}</div>`;
   }
   return `<div class="arena${masked ? ' masked' : ''}">${slots}<div class="center">${center}</div></div>`;
@@ -42,20 +44,25 @@ export default {
     const lv = st.levels.speed;
     const withStar = lv.stage >= 1;
     const distract = lv.stage >= 2;
-    const pair = `<b>${CENTER.map(c => c.e + ' ' + c.n).join('</b> 또는 <b>')}</b>`;
+    const pair = `<b>${CENTER.map(c => c.n).join('</b> 또는 <b>')}</b>`;
 
     await stage.howto({
       title: `순간 포착 · ${lv.stage + 1}단계`,
       steps: [
         '화면 가운데 <b>+</b> 표시를 바라보세요.',
         withStar
-          ? `가운데에 ${pair}가, 바깥쪽 어딘가에 <b>⭐ 별</b>이 잠깐 나타났다 사라집니다.`
+          ? `가운데에 ${pair}가, 바깥쪽 어딘가에 <b>별</b>이 잠깐 나타났다 사라집니다.`
           : `가운데에 ${pair}가 잠깐 나타났다 사라집니다.`,
         withStar ? '가운데 그림이 무엇이었는지 고르고, 별이 있던 자리를 누르세요.' : '무엇이었는지 골라 주세요.',
         distract ? '이번 단계에는 별 말고 <b>회색 네모</b>도 함께 나옵니다. 별만 찾으세요.' : '잘 맞히면 보여주는 시간이 조금씩 짧아지고, 어려우면 길어집니다.',
       ],
       tip: '<b>빨리 누르는 게임이 아니에요.</b> 답은 천천히 생각하고 고르셔도 됩니다. 얼마나 짧게 보고도 알아보는지를 키우는 훈련이에요. 틀려도 저절로 쉬워지니 걱정 마세요.',
     });
+
+    // 그림을 미리 풀어 두어야 짧은 순간 표시가 늦어지지 않는다
+    await Promise.all([...SPEED.center.map(c => c.img), SPEED.star].map(n => {
+      const im = new Image(); im.src = imgSrc(n); return im.decode().catch(() => {});
+    }));
 
     let ms = Math.min(MAX_MS, Math.max(MIN_MS, lv.ms));
     let streak = 0;

@@ -32,7 +32,18 @@
 ```bash
 python tools/serve.py        # http://127.0.0.1:8765 (no-cache 개발 서버)
 node tools/make-icons.mjs    # 아이콘 PNG/SVG 다시 만들기
+node tools/gen-images.mjs    # Codex CLI 이미지 모델로 그림 생성 → img/src/*.png (원본, git 제외)
+python tools/process-images.py   # 배경 제거·축소 → img/*.webp (앱이 쓰는 그림)
 ```
+
+그림 프롬프트는 `tools/image-prompts.mjs`에 있다. 방 그림의 물건 자리 좌표(`js/items.js` ROOMS)는
+생성된 그림을 보고 직접 잰 값이라, 방 그림을 다시 만들면 좌표도 다시 맞춰야 한다.
+
+## 70대 기준 난이도
+
+시작값과 오르는 규칙은 70대 가상 플레이어 시뮬레이션(14일)으로 정답률 75~90%가 유지되게 맞췄다.
+순서 따라하기 2칸·두 번 연속 맞혀야 +1/틀리면 −1, 장보기 4개·물건 위치 2개는 두 번 연속 만점일 때만 +1,
+순간 포착은 가운데 그림만 맞히는 0단계·0.7초에서 시작(최대 1.5초).
 
 휴대폰에 설치하려면 HTTPS 호스팅이 필요하다 (GitHub Pages, Firebase Hosting, Netlify 등 정적 호스팅 아무거나).
 폴더 전체를 그대로 올리면 된다. 설치 방법은 앱의 `도움말` 화면에 있다.

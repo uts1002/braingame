@@ -5,6 +5,7 @@ import words, { runRecall } from './games/words.js';
 import locationGame from './games/location.js';
 import sequence from './games/sequence.js';
 import { runReview } from './games/cards.js';
+import { ALL_IMAGES, imgSrc } from './items.js';
 
 const GAMES = { words, location: locationGame, sequence, speed };
 const GAME_ORDER = ['speed', 'words', 'location', 'sequence'];
@@ -575,6 +576,10 @@ window.addEventListener('beforeinstallprompt', e => {
 
 applySettings();
 render();
+
+// 그림을 한 번씩 미리 받아 두면 서비스워커가 저장해서 오프라인·느린 망에서도 바로 뜬다
+const warm = () => ALL_IMAGES.forEach(n => { const im = new Image(); im.src = imgSrc(n); });
+(window.requestIdleCallback || (f => setTimeout(f, 1500)))(warm);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -83,3 +83,4 @@ for f in js/*.js js/games/*.js; do node --check "$f"; done   # 문법 검사
 - Codex CLI(Windows)는 샌드박스 도우미 실행 실패로 파일 복사를 못 한다 → 생성 경로만 받아 `tools/gen-images.mjs`가 직접 복사.
 - 난이도 시작값을 높이면 70대 사용자는 첫날부터 좌절한다(실제 피드백) → 바꿀 땐 시뮬레이션으로 정답률 75~90% 확인.
 - UI는 '설명 많이·카드·뱃지·이모지'가 AI스럽다는 피드백 → 화면당 핵심 1개, 설명은 두 줄 이내, 이모지 대신 Codex 그림, 근거는 설정의 접힌 항목에.
+- GitHub Pages 커스텀 도메인을 API로 바꾸면 저장소에 CNAME 커밋이 자동으로 생겨 다음 push가 거절된다 → push 전 `git pull --rebase origin main`.
